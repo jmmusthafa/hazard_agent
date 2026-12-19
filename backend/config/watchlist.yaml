@@ -1,0 +1,15 @@
+poll_interval_minutes: 15
+locations:
+  - name: Home
+    lat: 37.77
+    lon: -122.42
+    state: CA
+    radius_km: 100
+    hazards: [severe_weather, wildfire, earthquake, air_quality]
+thresholds:
+  earthquake_min_magnitude: 4.5
+  notify_min_severity: warning     # below this goes to the digest
+notify:
+  console: true
+  digest_file: ./out/digest.md
+  webhook_url: null                # set HAZARD_WEBHOOK_URL in .env instead; never commit

@@ -1,0 +1,186 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-19T18:52:21+00:00",
+ "sources": [
+  {
+   "name": "EPA AirNow",
+   "url": "https://files.airnowtech.org/airnow/today/reportingarea.dat",
+   "ok": true,
+   "error": null
+  }
+ ],
+ "count": 54,
+ "alerts": [
+  {
+   "id": "airnow:Arden Arcade-Del Paso Manor:CA:PM2.5:Unhealthy:12/19/26",
+   "event": "Air Quality",
+   "severity": "Unhealthy",
+   "headline": "PM2.5 AQI 154 (Unhealthy) in Arden Arcade-Del Paso Manor, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Arden Arcade-Del Paso Manor, CA",
+   "lat": 38.6138,
+   "lon": -121.368,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 154,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 131.4
+   }
+  },
+  {
+   "id": "airnow:North Highlands:CA:PM2.5:Unhealthy:12/19/26",
+   "event": "Air Quality",
+   "severity": "Unhealthy",
+   "headline": "PM2.5 AQI 154 (Unhealthy) in North Highlands, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "North Highlands, CA",
+   "lat": 38.7121,
+   "lon": -121.3811,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 154,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 138.6
+   }
+  },
+  {
+   "id": "airnow:Natomas:CA:PM2.5:Unhealthy for Sensitive Groups:12/19/26",
+   "event": "Air Quality",
+   "severity": "Unhealthy for Sensitive Groups",
+   "headline": "PM2.5 AQI 112 (Unhealthy for Sensitive Groups) in Natomas, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Natomas, CA",
+   "lat": 38.6507,
+   "lon": -121.5067,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 112,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 126.3
+   }
+  },
+  {
+   "id": "airnow:Sacramento:CA:PM2.5:Unhealthy for Sensitive Groups:12/19/26",
+   "event": "Air Quality",
+   "severity": "Unhealthy for Sensitive Groups",
+   "headline": "PM2.5 AQI 112 (Unhealthy for Sensitive Groups) in Sacramento, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Sacramento, CA",
+   "lat": 38.567,
+   "lon": -121.467,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 112,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 121.6
+   }
+  },
+  {
+   "id": "airnow:Modesto:CA:PM2.5:Moderate:12/19/26",
+   "event": "Air Quality",
+   "severity": "Moderate",
+   "headline": "PM2.5 AQI 85 (Moderate) in Modesto, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Modesto, CA",
+   "lat": 37.6598,
+   "lon": -120.9939,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 85,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 126.0
+   }
+  },
+  {
+   "id": "airnow:Napa:CA:PM2.5:Moderate:12/19/26",
+   "event": "Air Quality",
+   "severity": "Moderate",
+   "headline": "PM2.5 AQI 85 (Moderate) in Napa, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Napa, CA",
+   "lat": 38.33,
+   "lon": -122.28,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 85,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 63.5
+   }
+  },
+  {
+   "id": "airnow:Oakland:CA:PM2.5:Moderate:12/19/26",
+   "event": "Air Quality",
+   "severity": "Moderate",
+   "headline": "PM2.5 AQI 85 (Moderate) in Oakland, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Oakland, CA",
+   "lat": 37.8,
+   "lon": -122.27,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 85,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 13.6
+   }
+  },
+  {
+   "id": "airnow:Stockton:CA:PM2.5:Moderate:12/19/26",
+   "event": "Air Quality",
+   "severity": "Moderate",
+   "headline": "PM2.5 AQI 82 (Moderate) in Stockton, CA",
+   "description": "Observed 12/19/26 10:00 PST (local time).",
+   "instruction": "",
+   "area": "Stockton, CA",
+   "lat": 37.9699,
+   "lon": -121.3067,
+   "issued_at": null,
+   "expires_at": null,
+   "source": "EPA AirNow",
+   "url": null,
+   "extra": {
+    "aqi": 82,
+    "pollutant": "PM2.5",
+    "observed_local": "12/19/26 10:00 PST",
+    "distance_km": 100.2
+   }
+  }
+ ],
+ "scope": "Only within 150 km of 37.77, -122.42",
+ "note": "Highest reading: PM2.5 AQI 154 (Unhealthy) in Arden Arcade-Del Paso Manor, CA",
+ "clock_warning": null
+}

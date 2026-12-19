@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-19T18:52:18+00:00",
+ "sources": [
+  {
+   "name": "USGS",
+   "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=5.0&starttime=2026-12-18T18%3A52%3A18&orderby=time&limit=50",
+   "ok": true,
+   "error": null
+  }
+ ],
+ "count": 8,
+ "alerts": [
+  {
+   "id": "us7000u78j",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.7 earthquake, 252 km SE of Masohi, Indonesia",
+   "description": "Depth 10.0 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "252 km SE of Masohi, Indonesia",
+   "lat": -5.059,
+   "lon": 130.4188,
+   "issued_at": "2026-12-19T06:03:01+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78j",
+   "extra": {
+    "magnitude": 5.7,
+    "depth_km": 10,
+    "pager": "green"
+   }
+  },
+  {
+   "id": "us7000u78e",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.5 earthquake, 56 km S of Champerico, Guatemala",
+   "description": "Depth 35.0 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "56 km S of Champerico, Guatemala",
+   "lat": 13.7809,
+   "lon": -91.9133,
+   "issued_at": "2026-12-19T04:56:46+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78e",
+   "extra": {
+    "magnitude": 5.5,
+    "depth_km": 35,
+    "pager": "green"
+   }
+  },
+  {
+   "id": "us7000u78b",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.3 earthquake, 45 km SSE of Champerico, Guatemala",
+   "description": "Depth 35.0 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "45 km SSE of Champerico, Guatemala",
+   "lat": 13.8943,
+   "lon": -91.8242,
+   "issued_at": "2026-12-19T04:12:31+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78b",
+   "extra": {
+    "magnitude": 5.3,
+    "depth_km": 35,
+    "pager": null
+   }
+  },
+  {
+   "id": "us7000u775",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.0 earthquake, central Mid-Atlantic Ridge",
+   "description": "Depth 10.0 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "central Mid-Atlantic Ridge",
+   "lat": 1.0695,
+   "lon": -26.4298,
+   "issued_at": "2026-12-18T23:00:13+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u775",
+   "extra": {
+    "magnitude": 5,
+    "depth_km": 10,
+    "pager": null
+   }
+  },
+  {
+   "id": "us7000u76t",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.1 earthquake, 100 km W of El Aguilar, Argentina",
+   "description": "Depth 202.8 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "100 km W of El Aguilar, Argentina",
+   "lat": -23.1934,
+   "lon": -66.6654,
+   "issued_at": "2026-12-18T22:38:17+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76t",
+   "extra": {
+    "magnitude": 5.1,
+    "depth_km": 202.816,
+    "pager": null
+   }
+  },
+  {
+   "id": "us7000u76p",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.6 earthquake, 244 km N of Saipan, Northern Mariana Islands",
+   "description": "Depth 112.6 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "244 km N of Saipan, Northern Mariana Islands",
+   "lat": 17.4092,
+   "lon": 145.9585,
+   "issued_at": "2026-12-18T22:28:12+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76p",
+   "extra": {
+    "magnitude": 5.6,
+    "depth_km": 112.588,
+    "pager": "green"
+   }
+  },
+  {
+   "id": "us7000u76d",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.0 earthquake, 57 km WSW of Puerto Madero, Mexico",
+   "description": "Depth 86.1 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "57 km WSW of Puerto Madero, Mexico",
+   "lat": 14.553,
+   "lon": -92.9272,
+   "issued_at": "2026-12-18T22:11:23+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76d",
+   "extra": {
+    "magnitude": 5,
+    "depth_km": 86.06,
+    "pager": null
+   }
+  },
+  {
+   "id": "us7000u75e",
+   "event": "Earthquake",
+   "severity": null,
+   "headline": "M5.5 earthquake, central Mid-Atlantic Ridge",
+   "description": "Depth 10.0 km. Review status: reviewed.",
+   "instruction": "",
+   "area": "central Mid-Atlantic Ridge",
+   "lat": 0.7752,
+   "lon": -26.5406,
+   "issued_at": "2026-12-18T19:42:55+00:00",
+   "expires_at": null,
+   "source": "USGS Earthquake Hazards Program",
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u75e",
+   "extra": {
+    "magnitude": 5.5,
+    "depth_km": 10,
+    "pager": "green"
+   }
+  }
+ ],
+ "scope": "Worldwide",
+ "note": "Searched M5.0+ over the past 24 hours.",
+ "clock_warning": null
+}

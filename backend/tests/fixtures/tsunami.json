@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-19T18:52:22+00:00",
+ "sources": [
+  {
+   "name": "National Tsunami Warning Center",
+   "url": "https://www.tsunami.gov/events/xml/PAAQAtom.xml",
+   "ok": true,
+   "error": null
+  },
+  {
+   "name": "Pacific Tsunami Warning Center",
+   "url": "https://www.tsunami.gov/events/xml/PHEBAtom.xml",
+   "ok": true,
+   "error": null
+  },
+  {
+   "name": "National Weather Service",
+   "url": "https://api.weather.gov/alerts/active?event=Tsunami+Warning,Tsunami+Advisory,Tsunami+Watch",
+   "ok": true,
+   "error": null
+  }
+ ],
+ "count": 1,
+ "alerts": [
+  {
+   "id": "urn:uuid:cbb952ca-7db4-409b-9d1b-74fb5368f0f5",
+   "event": "Tsunami Information",
+   "severity": "Information",
+   "headline": "Tsunami Information bulletin: ABOUT 16 MILES EAST OF GUGUAN",
+   "description": "Information only: this bulletin is not a tsunami warning, advisory or watch. Category: Information Bulletin Issue Time: 2026.12.18 22:42:32 UTC Preliminary Magnitude: 5.6(Mwp) Lat/Lon: 17.34 / 146.1 Affected Region: ABOUT 16 MILES EAST OF GUGUAN Note: Definition: View bulletin",
+   "instruction": "",
+   "area": "ABOUT 16 MILES EAST OF GUGUAN",
+   "lat": 17.34,
+   "lon": 146.1,
+   "issued_at": "2026-12-18T22:42:32+00:00",
+   "expires_at": null,
+   "source": "NWS PACIFIC TSUNAMI WARNING CENTER HONOLULU HI",
+   "url": "https://www.tsunami.gov/events/PHEB/2026/12/18/26352050/1/WEGM42/WEGM42.txt",
+   "extra": {}
+  }
+ ],
+ "scope": "Bulletins: all US coasts. NWS alerts: nationwide",
+ "note": null,
+ "clock_warning": null
+}

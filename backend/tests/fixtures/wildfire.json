@@ -1,0 +1,184 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-19T18:52:21+00:00",
+ "sources": [
+  {
+   "name": "NIFC",
+   "url": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query?where=IncidentTypeCategory%3D%27WF%27+AND+FireOutDateTime+IS+NULL&geometry=-122.42%2C37.77&geometryType=esriGeometryPoint&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&distance=1500.0&units=esriSRUnit_Kilometer&outFields=IncidentName%2CIncidentSize%2CPercentContained%2CPOOState%2CPOOCounty%2CFireDiscoveryDateTime%2CModifiedOnDateTime_dt%2CUniqueFireIdentifier&orderByFields=IncidentSize+DESC&resultRecordCount=50&f=json",
+   "ok": true,
+   "error": null
+  },
+  {
+   "name": "National Weather Service",
+   "url": "https://api.weather.gov/alerts/active?point=37.7700,-122.4200&event=Red+Flag+Warning,Fire+Weather+Watch,Fire+Warning,Extreme+Fire+Danger",
+   "ok": true,
+   "error": null
+  }
+ ],
+ "count": 28,
+ "alerts": [
+  {
+   "id": "2026-ORWSA-000100",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "Bench fire: 67,071 acres, 90% contained",
+   "description": "Last updated 2026-12-10T19:10:50+00:00.",
+   "instruction": "",
+   "area": "Jefferson County, OR",
+   "lat": 44.631783543622134,
+   "lon": -121.35023609387633,
+   "issued_at": "2026-07-23T22:06:00+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 67071,
+    "percent_contained": 90,
+    "distance_km": 768.2
+   }
+  },
+  {
+   "id": "2026-CABDU-011386",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "5-4 fire: 1,318 acres, containment unknown",
+   "description": "Last updated 2026-12-16T21:55:52+00:00.",
+   "instruction": "",
+   "area": "Inyo County, CA",
+   "lat": 37.015838168723015,
+   "lon": -118.25801246730006,
+   "issued_at": "2026-07-25T06:51:57+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 1318,
+    "percent_contained": null,
+    "distance_km": 377.1
+   }
+  },
+  {
+   "id": "2026-AZCRD-001093",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "Marsh 2 fire: 908 acres, 85% contained",
+   "description": "Last updated 2026-12-19T00:10:44+00:00.",
+   "instruction": "",
+   "area": "Yuma County, AZ",
+   "lat": 32.871137917713234,
+   "lon": -114.45529442914918,
+   "issued_at": "2026-12-11T09:18:36+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 908,
+    "percent_contained": 85,
+    "distance_km": 904.3
+   }
+  },
+  {
+   "id": "2026-CABDU-011385",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "5-3 fire: 744 acres, containment unknown",
+   "description": "Last updated 2026-12-16T21:55:51+00:00.",
+   "instruction": "",
+   "area": "Inyo County, CA",
+   "lat": 36.99617216495845,
+   "lon": -118.28401246961226,
+   "issued_at": "2026-07-25T06:51:20+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 744,
+    "percent_contained": null,
+    "distance_km": 375.4
+   }
+  },
+  {
+   "id": "2026-WAMRP-000968",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "GARDA FALLS fire: 400 acres, 0% contained",
+   "description": "Last updated 2026-12-14T18:49:16+00:00.",
+   "instruction": "",
+   "area": "Pierce County, WA",
+   "lat": 46.92200564549406,
+   "lon": -121.71984763481304,
+   "issued_at": "2026-08-24T20:03:11+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 400,
+    "percent_contained": 0,
+    "distance_km": 1019.3
+   }
+  },
+  {
+   "id": "2026-WAMRP-000952",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "WEST FORK fire: 310 acres, 16% contained",
+   "description": "Last updated 2026-12-14T18:49:08+00:00.",
+   "instruction": "",
+   "area": "Pierce County, WA",
+   "lat": 46.94685564720164,
+   "lon": -121.71706464002246,
+   "issued_at": "2026-08-23T00:09:26+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 310,
+    "percent_contained": 16,
+    "distance_km": 1022.0
+   }
+  },
+  {
+   "id": "2026-WASES-020434",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "McCowan Road Mutual Aid fire: 15 acres, containment unknown",
+   "description": "Last updated 2026-12-15T20:07:02+00:00.",
+   "instruction": "",
+   "area": "Walla Walla County, WA",
+   "lat": 46.22150597571165,
+   "lon": -118.12284686353061,
+   "issued_at": "2026-08-06T18:23:36+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 15,
+    "percent_contained": null,
+    "distance_km": 1004.2
+   }
+  },
+  {
+   "id": "2026-OROCF-000591",
+   "event": "Wildfire",
+   "severity": null,
+   "headline": "0591 WATSON fire: 0 acres, containment unknown",
+   "description": "Last updated 2026-12-16T22:45:30+00:00.",
+   "instruction": "",
+   "area": "Wheeler County, OR",
+   "lat": 44.47593367394143,
+   "lon": -119.90901382628583,
+   "issued_at": "2026-07-23T19:48:47+00:00",
+   "expires_at": null,
+   "source": "National Interagency Fire Center",
+   "url": null,
+   "extra": {
+    "acres": 0.25,
+    "percent_contained": null,
+    "distance_km": 774.7
+   }
+  }
+ ],
+ "scope": "Only within 1500 km of 37.77, -122.42; fire weather alerts only for that point",
+ "note": "New fires can take hours to appear. Follow local officials for evacuations.",
+ "clock_warning": null
+}

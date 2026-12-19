@@ -1,0 +1,17 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-19T18:52:22+00:00",
+ "sources": [
+  {
+   "name": "National Hurricane Center",
+   "url": "https://www.nhc.noaa.gov/CurrentStorms.json",
+   "ok": true,
+   "error": null
+  }
+ ],
+ "count": 0,
+ "alerts": [],
+ "scope": "Atlantic and eastern/central Pacific",
+ "note": null,
+ "clock_warning": null
+}
