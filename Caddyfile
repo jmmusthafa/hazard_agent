@@ -1,0 +1,19 @@
+{$DOMAIN} {
+	basic_auth {
+		{$SITE_USER} {$SITE_PASSWORD_HASH}
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8100 {
+			header_up Host 127.0.0.1
+			header_up -Authorization
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3100 {
+			header_up -Authorization
+		}
+	}
+}

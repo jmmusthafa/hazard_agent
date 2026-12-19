@@ -1,0 +1,49 @@
+# Public deployment. Only Caddy is reachable from outside. The other two share its network
+# namespace, so they stay bound to 127.0.0.1 and cannot be reached without the password.
+name: hazard-watch
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      SITE_USER: ${SITE_USER:?set SITE_USER in .env}
+      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH:?set SITE_PASSWORD_HASH in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    network_mode: service:caddy
+    depends_on:
+      caddy: { condition: service_started, restart: true }
+    environment:
+      HAZARD_CORS_ORIGINS: https://${DOMAIN}
+      HAZARD_WEBHOOK_URL: ${HAZARD_WEBHOOK_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_TEMPERATURE: ${OPENAI_TEMPERATURE:-}
+      OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-}
+    volumes:
+      - ./backend/config:/app/backend/config:ro
+      - hazard_data:/app/backend/data
+      - hazard_out:/app/backend/out
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    network_mode: service:caddy
+    depends_on:
+      caddy: { condition: service_started, restart: true }
+
+volumes:
+  caddy_data:
+  hazard_data:
+  hazard_out:

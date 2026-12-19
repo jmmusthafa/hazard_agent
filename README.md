@@ -50,6 +50,26 @@ uv run hazard tools            # tools and schemas from both MCP servers
 
 `hazard serve` already polls the watchlist, so do not run `hazard watch` beside it.
 
+## Deploy to a VPS (Hostinger)
+
+Needs a VPS, because Hostinger's web hosting plans do not run Python. Choose the "Ubuntu with
+Docker" template and point a domain or subdomain at the VPS with a DNS A record. Then, on the VPS:
+
+```
+git clone --recurse-submodules https://github.com/jmmusthafa/hazard_agent.git
+cd hazard_agent
+cp .env.example .env && chmod 600 .env
+docker run --rm -it caddy:2 caddy hash-password    # choose the site password
+nano .env                                          # domain, login, hash, OpenAI key
+docker compose up -d --build
+```
+
+Open `https://<your domain>` and sign in. Caddy gets the HTTPS certificate by itself; ports 80 and
+443 must be open. To update: `git pull --recurse-submodules && docker compose up -d --build`.
+
+The whole site is behind one login because each question costs money. Only Caddy is public. The
+backend and frontend share its network namespace and stay on 127.0.0.1.
+
 ## How alerts are handled
 
 - At or above `notify_min_severity`: printed at once, and posted to the webhook if one is set.
