@@ -1,0 +1,104 @@
+# Hazard Watch
+
+An agent that answers questions about natural hazards and watches places you choose. Data comes
+from public US sources: NWS, USGS, NIFC, EPA AirNow, NOAA (tsunami centers, NHC, SWPC) and the
+U.S. Drought Monitor. None of them needs a key.
+
+This is not an official warning service. Follow NWS and local emergency officials.
+
+```
+frontend/     Next.js dashboard                     http://localhost:3100
+backend/      FastAPI, agent, monitor, `hazard` CLI http://127.0.0.1:8100
+mcp-server/   Local MCP servers, started by the backend
+```
+
+## Setup
+
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and Node.js 20+.
+
+```
+git submodule update --init
+cd mcp-server && uv sync && cd ..
+cd backend && uv sync && cp .env.example .env && cd ..
+cd frontend && npm install && cd ..
+```
+
+In `backend/.env`, set `ANTHROPIC_API_KEY`. If it is empty, the agent uses the Claude Code sign-in
+on this machine. Only questions use Claude; the dashboard and monitor work without it.
+
+Edit `backend/config/watchlist.yaml` to choose your places and hazards.
+
+## Run
+
+```
+cd backend && uv run hazard serve      # terminal 1
+cd frontend && npm run dev             # terminal 2, then open http://localhost:3100
+```
+
+Or use only the command line, from `backend/`:
+
+```
+uv run hazard ask "Any warnings near San Francisco today?"
+uv run hazard watch            # poll until stopped
+uv run hazard watch --once     # one cycle; exit code 1 if any source failed
+uv run hazard tools            # tools and schemas from both MCP servers
+```
+
+`hazard serve` already polls the watchlist, so do not run `hazard watch` beside it.
+
+## How alerts are handled
+
+- At or above `notify_min_severity`: printed at once, and posted to the webhook if one is set.
+- Below it: added to `backend/out/digest.md`.
+- Each alert is delivered once per place, keyed by place, alert id and expiry. If the webhook
+  fails, the alert is sent again on the next poll.
+- "No active alerts" appears only when every source answered. Otherwise you see "Could not check",
+  "Partly checked" or "No data".
+
+Severity levels are this project's own mapping, in `backend/src/hazard_agent/normalize.py`:
+
+| Hazard | watch | warning | extreme |
+|---|---|---|---|
+| NWS alerts | Watch | Warning, or severity Severe | Severity Extreme, Tsunami Warning |
+| Earthquake | M4.5 | M5.5, or PAGER yellow/orange | M7, or PAGER red |
+| Wildfire | 100 acres | 1,000 acres and under 50% contained | - |
+| Air quality | - | AQI 151 | AQI 301 |
+| Volcano | Advisory | Watch | Warning |
+| Space weather | Scale 3 | Scale 4 | Scale 5 |
+
+## Design choices
+
+- **Two MCP servers.** The plan named WEMS as the data source. Review showed that several of its
+  tools report "no alerts" when a source fails, one always does, and the free tier refuses state
+  filters. WEMS is still pinned and used for two vetted tools. Everything else comes from
+  `mcp-server/hazard_feeds.py`. Details: `mcp-server/docs/server-review.md`.
+- **Claude Agent SDK with no built-in tools.** The agent cannot run commands, read files or browse.
+- **Weather alerts are for the exact point**, not the radius. The radius applies to earthquakes,
+  wildfires, air quality and volcanoes. Hurricanes use at least 1,500 km.
+- **Ports 3100 and 8100** avoid the common 3000 and 8000.
+
+## Security
+
+- Both web servers listen on 127.0.0.1 only. The API has no login, so do not expose it.
+- The API rejects requests from other websites and unknown host names.
+- Third-party code is pinned to a commit and was reviewed before it was run. Its outbound lookups
+  are limited to an allowlist. That is a guard, not a sandbox.
+- MCP servers do not receive your API key.
+- Alert text is treated as untrusted data by the agent, the console and the dashboard.
+- Secrets belong in `backend/.env`, which git ignores.
+
+## Use another MCP server
+
+1. Read its source and record the commit in `mcp-server/vendor/PINNED.md`.
+2. Add a `ServerSpec` in `backend/src/hazard_agent/mcp_client.py` with the tools you allow. The agent
+   can use them right away.
+3. To use it for the watchlist too, map hazards to its tools in `monitor.py` and its output to
+   alerts in `normalize.py`.
+
+## Tests
+
+```
+cd mcp-server && uv run pytest && uv run ruff check .
+cd backend && uv run pytest && uv run ruff check .
+cd frontend && npm run lint && npm run build
+```
