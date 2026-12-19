@@ -1,0 +1,44 @@
+[
+    {
+        "obs_fullname": "Alaska Volcano Observatory",
+        "obs_abbr": "avo",
+        "volcano_name": "Great Sitkin",
+        "vnum": "311120",
+        "notice_type_cd": "WU",
+        "notice_identifier": "DOI-USGS-AVO-2026-12-18T19:46:58+00:00",
+        "sent_utc": "2026-12-18 20:19:40",
+        "sent_unixtime": 1797625180,
+        "color_code": "ORANGE",
+        "alert_level": "WATCH",
+        "notice_url": "https:\/\/volcanoes.usgs.gov\/hans-public\/notice\/DOI-USGS-AVO-2026-12-18T19:46:58+00:00",
+        "notice_data": "https:\/\/volcanoes.usgs.gov\/hans-public\/api\/notice\/getNotice\/DOI-USGS-AVO-2026-12-18T19:46:58+00:00"
+    },
+    {
+        "obs_fullname": "Hawaiian Volcano Observatory",
+        "obs_abbr": "hvo",
+        "volcano_name": "Kilauea",
+        "vnum": "332010",
+        "notice_type_cd": "DU",
+        "notice_identifier": "DOI-USGS-HVO-2026-12-18T18:27:33+00:00",
+        "sent_utc": "2026-12-18 19:33:28",
+        "sent_unixtime": 1797622408,
+        "color_code": "YELLOW",
+        "alert_level": "ADVISORY",
+        "notice_url": "https:\/\/volcanoes.usgs.gov\/hans-public\/notice\/DOI-USGS-HVO-2026-12-18T18:27:33+00:00",
+        "notice_data": "https:\/\/volcanoes.usgs.gov\/hans-public\/api\/notice\/getNotice\/DOI-USGS-HVO-2026-12-18T18:27:33+00:00"
+    },
+    {
+        "obs_fullname": "Northern Mariana Islands",
+        "obs_abbr": "nmi",
+        "volcano_name": "Ahyi Seamount",
+        "vnum": "284141",
+        "notice_type_cd": "WU",
+        "notice_identifier": "DOI-USGS-NMI-2026-12-17T23:56:05+00:00",
+        "sent_utc": "2026-12-18 00:31:13",
+        "sent_unixtime": 1797553873,
+        "color_code": "YELLOW",
+        "alert_level": "ADVISORY",
+        "notice_url": "https:\/\/volcanoes.usgs.gov\/hans-public\/notice\/DOI-USGS-NMI-2026-12-17T23:56:05+00:00",
+        "notice_data": "https:\/\/volcanoes.usgs.gov\/hans-public\/api\/notice\/getNotice\/DOI-USGS-NMI-2026-12-17T23:56:05+00:00"
+    }
+]
