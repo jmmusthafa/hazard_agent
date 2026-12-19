@@ -139,4 +139,24 @@ def create_app(settings: Settings, mcp: HazardMCP) -> FastAPI:
 
         return StreamingResponse(events(), media_type="application/x-ndjson")
 
+    @app.post("/api/answer", dependencies=[Depends(check_origin)])
+    async def answer_question(body: Question) -> dict[str, Any]:
+        """Same as /api/ask, but one JSON object, for callers that cannot read a stream."""
+        result: dict[str, Any] = {"answer": None, "tools_used": [], "notices": [], "error": None}
+        try:
+            async for event in ask(body.question, mcp, settings):
+                kind, text = event.get("type"), event.get("text")
+                if kind == "answer":
+                    result["answer"] = text
+                elif kind == "tool":
+                    result["tools_used"].append(text)
+                elif kind == "notice":
+                    result["notices"].append(text)
+                elif kind == "error":
+                    result["error"] = text
+        except Exception:
+            log.exception("Question failed")
+            result["error"] = "The agent failed. See the log."
+        return result
+
     return app
