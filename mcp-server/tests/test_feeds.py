@@ -1,5 +1,6 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from pathlib import Path
 
 import httpx
@@ -156,6 +157,19 @@ async def test_no_monitor_nearby_is_no_data(monkeypatch):
     text = (FIXTURES / "airnow.dat").read_text()
     use_transport(monkeypatch, lambda request: httpx.Response(200, text=text))
     assert (await feeds.get_air_quality(0, 0))["status"] == "no_data"
+
+
+async def test_wrong_local_clock_is_reported(monkeypatch):
+    def handler(request):
+        sent = datetime.now(UTC) + timedelta(hours=11)
+        headers = {"Date": format_datetime(sent, usegmt=True), "Age": "3600"}
+        return httpx.Response(200, json={"features": []}, headers=headers)
+
+    use_transport(monkeypatch, handler)
+    monkeypatch.setattr(feeds, "clock_offset", timedelta())
+    assert feeds.clock_warning() is None
+    result = await feeds.get_weather_alerts(state="CA")
+    assert "12h 0m behind" in result["clock_warning"]
 
 
 async def test_unlisted_host_is_refused():

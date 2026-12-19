@@ -11,6 +11,7 @@ active" apart from "could not check":
     alerts      [{id, event, severity, headline, description, instruction, area,
                   lat, lon, issued_at, expires_at, source, url, extra}]
     note        optional caveat or reading summary
+    clock_warning  set when this computer's clock disagrees with the sources
 
 Run:  python hazard_feeds.py                    stdio (default)
       python hazard_feeds.py --http [--port N]  streamable HTTP on 127.0.0.1
@@ -26,6 +27,7 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from typing import Annotated, Any
 from urllib.parse import urlencode, urlsplit
 
@@ -97,9 +99,36 @@ async def fetch(url: str) -> httpx.Response:
         raise SourceError("timed out") from exc
     except httpx.HTTPError as exc:
         raise SourceError(f"network error ({type(exc).__name__})") from exc
+    note_clock(response.headers)
     if response.status_code != 200:
         raise SourceError(f"HTTP {response.status_code}")
     return response
+
+
+clock_offset = timedelta()  # source time minus local time, from the last response
+
+
+def note_clock(headers: httpx.Headers) -> None:
+    global clock_offset
+    try:
+        sent = parsedate_to_datetime(headers["date"])
+        # A cached response keeps its original Date; Age says how old it is.
+        sent += timedelta(seconds=int(headers.get("age", 0)))
+        clock_offset = sent - datetime.now(UTC)
+    except (KeyError, ValueError, TypeError):
+        pass
+
+
+def clock_warning() -> str | None:
+    minutes = round(clock_offset.total_seconds() / 60)
+    if abs(minutes) < 5:
+        return None
+    hours, rest = divmod(abs(minutes), 60)
+    side = "behind" if minutes > 0 else "ahead of"
+    return (
+        f"This computer's clock is about {hours}h {rest}m {side} the data sources. "
+        "Check times shown may be wrong. Correct the system clock."
+    )
 
 
 def clip(text: str | None) -> str:
@@ -168,6 +197,7 @@ async def collect(
         "count": len(alerts),
         "alerts": alerts,
         "note": note,
+        "clock_warning": clock_warning(),
     }
 
 
