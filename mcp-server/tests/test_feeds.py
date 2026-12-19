@@ -85,7 +85,7 @@ def test_nifc_error_body_and_contained_fires():
     assert feeds.parse_nifc({"features": [fire]}, 37.77, -122.42) == []
 
 
-def test_storms_filter_by_distance():
+async def test_distant_storms_are_named_not_hidden(monkeypatch):
     storm = {
         "id": "al012026",
         "name": "Test",
@@ -96,8 +96,13 @@ def test_storms_filter_by_distance():
         "lastUpdate": "2026-09-01T00:00:00Z",
     }
     data = {"activeStorms": [storm]}
-    assert feeds.parse_storms(data, 25.8, -80.2, 1500)[0]["event"] == "Hurricane"
-    assert feeds.parse_storms(data, 37.77, -122.42, 1500) == []
+    use_transport(monkeypatch, lambda request: httpx.Response(200, json=data))
+    assert (await feeds.get_hurricanes())["count"] == 1
+    assert (await feeds.get_hurricanes(25.8, -80.2))["alerts"][0]["event"] == "Hurricane"
+    far = await feeds.get_hurricanes(37.77, -122.42, 100)
+    assert far["count"] == 0
+    assert far["scope"] == "Only within 100 km of 37.77, -122.42"
+    assert "Hurricane Test" in far["note"]
 
 
 def test_drought():

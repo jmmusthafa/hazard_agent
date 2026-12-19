@@ -23,8 +23,12 @@ cd backend && uv sync && cp .env.example .env && cd ..
 cd frontend && npm install && cd ..
 ```
 
-In `backend/.env`, set `ANTHROPIC_API_KEY`. If it is empty, the agent uses the Claude Code sign-in
-on this machine. Only questions use Claude; the dashboard and monitor work without it.
+In `backend/.env`, set `OPENAI_API_KEY`. If the key is for an OpenAI-compatible gateway, also set
+`OPENAI_BASE_URL`, and set `OPENAI_MODEL` to a model it offers that supports tool calling.
+Only questions use the model; the dashboard and monitor work without it.
+
+OpenAI retires `gpt-4o-mini` on 14 January 2027. To move to its replacement, set
+`OPENAI_MODEL=gpt-6-luna`, `OPENAI_TEMPERATURE=` (empty) and `OPENAI_REASONING_EFFORT=none`.
 
 Edit `backend/config/watchlist.yaml` to choose your places and hazards.
 
@@ -72,7 +76,8 @@ Severity levels are this project's own mapping, in `backend/src/hazard_agent/nor
   tools report "no alerts" when a source fails, one always does, and the free tier refuses state
   filters. WEMS is still pinned and used for two vetted tools. Everything else comes from
   `mcp-server/hazard_feeds.py`. Details: `mcp-server/docs/server-review.md`.
-- **Claude Agent SDK with no built-in tools.** The agent cannot run commands, read files or browse.
+- **OpenAI Chat Completions with only hazard tools.** The agent cannot run commands, read files or
+  browse.
 - **Weather alerts are for the exact point**, not the radius. The radius applies to earthquakes,
   wildfires, air quality and volcanoes. Hurricanes use at least 1,500 km.
 - **Ports 3100 and 8100** avoid the common 3000 and 8000.

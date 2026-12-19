@@ -100,6 +100,7 @@ def watchlist(tmp_path):
 def settings(tmp_path, watchlist):
     return Settings(
         model="test-model",
+        api_key="test-key",
         watch_enabled=False,
         feeds_url=None,
         cors_origins=["http://localhost:3000"],

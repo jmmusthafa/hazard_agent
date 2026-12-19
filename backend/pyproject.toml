@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "Natural hazard agent: ask questions and watch locations"
 requires-python = ">=3.11"
 dependencies = [
-    "claude-agent-sdk>=0.2",
     "mcp>=1.10,<2",
     "fastapi>=0.115",
     "uvicorn>=0.30",
@@ -12,6 +11,7 @@ dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
+    "openai>=3.74.1",
 ]
 
 [project.scripts]

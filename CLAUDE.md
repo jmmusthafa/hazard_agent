@@ -10,7 +10,7 @@ See README.md for setup, commands and design choices.
 - Do not edit `mcp-server/vendor/hazard-mcp`. It is a pinned submodule. Review before moving the pin.
 - Expose a WEMS tool only after reviewing it in `mcp-server/docs/server-review.md`.
 - Keep `mcp<2` until WEMS supports the 2.x API.
-- The model name comes from `HAZARD_AGENT_MODEL`. Do not hardcode it.
+- The model name comes from `OPENAI_MODEL`. Do not hardcode it.
 - Bind servers to 127.0.0.1 only. Never commit `.env`.
 
 ## Tool mapping (feeds server, verified)

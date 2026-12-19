@@ -10,6 +10,7 @@ active" apart from "could not check":
     sources     [{name, url, ok, error}]
     alerts      [{id, event, severity, headline, description, instruction, area,
                   lat, lon, issued_at, expires_at, source, url, extra}]
+    scope       the area searched; "no alerts" holds only for it
     note        optional caveat or reading summary
     clock_warning  set when this computer's clock disagrees with the sources
 
@@ -173,8 +174,35 @@ def make_alert(id: str, event: str, source: str, **fields: Any) -> dict[str, Any
     return alert | fields
 
 
+def within(lat: float | None, lon: float | None, radius_km: float, everywhere: str) -> str:
+    if lat is None or lon is None:
+        return everywhere
+    return f"Only within {radius_km:g} km of {lat:g}, {lon:g}"
+
+
+def split_by_distance(
+    alerts: Alerts, lat: float | None, lon: float | None, radius_km: float
+) -> tuple[Alerts, Alerts]:
+    """Add distances and return (inside, outside) the radius."""
+    if lat is None or lon is None:
+        return alerts, []
+    for a in alerts:
+        a["extra"]["distance_km"] = round(distance_km(lat, lon, a["lat"], a["lon"]), 1)
+    inside = [a for a in alerts if a["extra"]["distance_km"] <= radius_km]
+    return inside, [a for a in alerts if a["extra"]["distance_km"] > radius_km]
+
+
+def outside_note(outside: Alerts) -> str | None:
+    """Name what the radius left out, so a local search is not read as a national one."""
+    if not outside:
+        return None
+    return "Active outside this area: " + "; ".join(a["headline"] for a in outside)
+
+
 async def collect(
-    *jobs: tuple[str, str, Callable[[str], Awaitable[Alerts]]], note: str | None = None
+    *jobs: tuple[str, str, Callable[[str], Awaitable[Alerts]]],
+    scope: str,
+    note: str | None = None,
 ) -> dict[str, Any]:
     """Run each (name, url, loader) and record per-source success or failure."""
 
@@ -196,6 +224,7 @@ async def collect(
         "sources": [source for source, _ in results],
         "count": len(alerts),
         "alerts": alerts,
+        "scope": scope,
         "note": note,
         "clock_warning": clock_warning(),
     }
@@ -361,7 +390,12 @@ def parse_tsunami(xml: str, now: datetime, hours: float = 24) -> Alerts:
                 center,
                 severity=category,
                 headline=f"Tsunami {category} bulletin: {area}",
-                description=clip(summary),
+                description=clip(
+                    "Information only: this bulletin is not a tsunami warning, advisory or watch. "
+                    + summary
+                    if category == "Information"
+                    else summary
+                ),
                 area=area,
                 lat=float(lat) if lat else None,
                 lon=float(lon) if lon else None,
@@ -401,18 +435,12 @@ STORM_CLASS = {
 }
 
 
-def parse_storms(
-    data: dict[str, Any], lat: float | None, lon: float | None, radius_km: float
-) -> Alerts:
+def parse_storms(data: dict[str, Any]) -> Alerts:
     alerts = []
     for s in data["activeStorms"]:
         kind = STORM_CLASS.get(s["classification"], s["classification"])
         s_lat, s_lon = s["latitudeNumeric"], s["longitudeNumeric"]
         extra = {"classification": s["classification"], "wind_kt": s.get("intensity")}
-        if lat is not None and lon is not None:
-            extra["distance_km"] = round(distance_km(lat, lon, s_lat, s_lon), 1)
-            if extra["distance_km"] > radius_km:
-                continue
         alerts.append(
             make_alert(
                 # Include the class so a storm that strengthens alerts again.
@@ -553,7 +581,9 @@ async def get_weather_alerts(
     Give latitude and longitude for alerts covering that exact point, or a state for all of
     it. US only.
     """
-    return await collect(nws_job(nws_area(latitude, longitude, state)))
+    area = nws_area(latitude, longitude, state)
+    scope = f"Only the point {area['point']}" if "point" in area else f"State of {area['area']}"
+    return await collect(nws_job(area), scope=scope)
 
 
 @mcp.tool()
@@ -580,7 +610,9 @@ async def get_earthquakes(
 
     url = "https://earthquake.usgs.gov/fdsnws/event/1/query?" + urlencode(params)
     return await collect(
-        ("USGS", url, load), note=f"Searched M{min_magnitude}+ over the past {hours:g} hours."
+        ("USGS", url, load),
+        scope=within(latitude, longitude, radius_km, "Worldwide"),
+        note=f"Searched M{min_magnitude}+ over the past {hours:g} hours.",
     )
 
 
@@ -609,6 +641,8 @@ async def get_wildfires(latitude: Lat, longitude: Lon, radius_km: Radius = 100) 
     return await collect(
         ("NIFC", f"{NIFC_URL}?{urlencode(params)}", load),
         nws_job(nws_area(latitude, longitude, None) | {"event": FIRE_EVENTS}),
+        scope=within(latitude, longitude, radius_km, "")
+        + "; fire weather alerts only for that point",
         note="New fires can take hours to appear. Follow local officials for evacuations.",
     )
 
@@ -621,7 +655,8 @@ async def get_air_quality(latitude: Lat, longitude: Lon, radius_km: Radius = 50)
         return parse_airnow((await fetch(url)).text, latitude, longitude, radius_km)
 
     result = await collect(
-        ("EPA AirNow", "https://files.airnowtech.org/airnow/today/reportingarea.dat", load)
+        ("EPA AirNow", "https://files.airnowtech.org/airnow/today/reportingarea.dat", load),
+        scope=within(latitude, longitude, radius_km, ""),
     )
     if result["status"] == "ok":
         if result["alerts"]:
@@ -649,6 +684,8 @@ async def get_tsunamis(latitude: Lat | None = None, longitude: Lon | None = None
         ("National Tsunami Warning Center", base + "PAAQAtom.xml", load),
         ("Pacific Tsunami Warning Center", base + "PHEBAtom.xml", load),
         nws_job(area | {"event": TSUNAMI_EVENTS}),
+        scope="Bulletins: all US coasts. NWS alerts: "
+        + (f"only the point {area['point']}" if area else "nationwide"),
     )
 
 
@@ -656,8 +693,12 @@ async def get_tsunamis(latitude: Lat | None = None, longitude: Lon | None = None
 async def get_volcanoes(
     latitude: Lat | None = None, longitude: Lon | None = None, radius_km: Radius = 300
 ) -> dict[str, Any]:
-    """US volcanoes above normal alert level (USGS). Give coordinates to limit by distance."""
+    """US volcanoes above normal alert level (USGS).
+
+    Omit coordinates for all US volcanoes. Give them only to ask about one place.
+    """
     base = "https://volcanoes.usgs.gov/hans-public/api/volcano/"
+    outside: Alerts = []
 
     async def load(url: str) -> Alerts:
         alerts = parse_volcanoes((await fetch(url)).json())
@@ -667,15 +708,15 @@ async def get_volcanoes(
         for alert, place in zip(alerts, (p.json() for p in places), strict=True):
             alert["lat"], alert["lon"] = place["latitude"], place["longitude"]
             alert["area"] = f"{place['volcano_name']}, {place['region']}"
-        if latitude is None or longitude is None:
-            return alerts
-        for a in alerts:
-            a["extra"]["distance_km"] = round(
-                distance_km(latitude, longitude, a["lat"], a["lon"]), 1
-            )
-        return [a for a in alerts if a["extra"]["distance_km"] <= radius_km]
+        inside, outside[:] = split_by_distance(alerts, latitude, longitude, radius_km)
+        return inside
 
-    return await collect(("USGS Volcano Hazards Program", base + "getElevatedVolcanoes", load))
+    result = await collect(
+        ("USGS Volcano Hazards Program", base + "getElevatedVolcanoes", load),
+        scope=within(latitude, longitude, radius_km, "All US volcanoes"),
+    )
+    result["note"] = outside_note(outside)
+    return result
 
 
 @mcp.tool()
@@ -684,16 +725,23 @@ async def get_hurricanes(
 ) -> dict[str, Any]:
     """Active Atlantic and eastern/central Pacific tropical cyclones (NHC).
 
-    Give coordinates to limit by distance. Local watches and warnings come from
-    get_weather_alerts.
+    Omit coordinates for all storms. Give them only to ask about one place. Local watches and
+    warnings come from get_weather_alerts.
     """
 
-    async def load(url: str) -> Alerts:
-        return parse_storms((await fetch(url)).json(), latitude, longitude, radius_km)
+    outside: Alerts = []
 
-    return await collect(
-        ("National Hurricane Center", "https://www.nhc.noaa.gov/CurrentStorms.json", load)
+    async def load(url: str) -> Alerts:
+        alerts = parse_storms((await fetch(url)).json())
+        inside, outside[:] = split_by_distance(alerts, latitude, longitude, radius_km)
+        return inside
+
+    result = await collect(
+        ("National Hurricane Center", "https://www.nhc.noaa.gov/CurrentStorms.json", load),
+        scope=within(latitude, longitude, radius_km, "Atlantic and eastern/central Pacific"),
     )
+    result["note"] = outside_note(outside)
+    return result
 
 
 @mcp.tool()
@@ -705,7 +753,9 @@ async def get_space_weather(
     async def load(url: str) -> Alerts:
         return parse_space_weather((await fetch(url)).json(), datetime.now(UTC), hours)
 
-    return await collect(("NOAA SWPC", "https://services.swpc.noaa.gov/products/alerts.json", load))
+    return await collect(
+        ("NOAA SWPC", "https://services.swpc.noaa.gov/products/alerts.json", load), scope="Global"
+    )
 
 
 @mcp.tool()
@@ -729,7 +779,7 @@ async def get_drought(state: State) -> dict[str, Any]:
         "https://usdmdataservices.unl.edu/api/StateStatistics/"
         "GetDroughtSeverityStatisticsByAreaPercent?" + urlencode(params, safe="/")
     )
-    return await collect(("U.S. Drought Monitor", url, load))
+    return await collect(("U.S. Drought Monitor", url, load), scope=f"State of {state}")
 
 
 def main() -> None:

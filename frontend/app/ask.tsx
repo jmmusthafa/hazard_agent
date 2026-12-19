@@ -6,7 +6,7 @@ import { askAgent, label } from "@/lib/api";
 type Entry = {
   question: string;
   tools: string[];
-  notice?: string;
+  notices: string[];
   answer?: string;
   error?: string;
 };
@@ -26,7 +26,7 @@ export function Ask() {
     if (!text || busy) return;
     setBusy(true);
     setDraft("");
-    setEntries((all) => [{ question: text, tools: [] }, ...all]);
+    setEntries((all) => [{ question: text, tools: [], notices: [] }, ...all]);
     const update = (change: (entry: Entry) => Entry) =>
       setEntries(([first, ...rest]) => [change(first), ...rest]);
     try {
@@ -35,8 +35,10 @@ export function Ask() {
         if (event.type === "tool") {
           const tool = toolLabel(event.text);
           update((e) => (e.tools.includes(tool) ? e : { ...e, tools: [...e.tools, tool] }));
+        } else if (event.type === "notice") {
+          update((e) => ({ ...e, notices: [...e.notices, event.text] }));
         } else {
-          finished = event.type !== "notice";
+          finished = true;
           update((e) => ({ ...e, [event.type]: event.text }));
         }
       }
@@ -107,7 +109,11 @@ export function Ask() {
             {entry.tools.length > 0 && (
               <p className="mt-2 text-sm text-muted">Checked: {entry.tools.join(", ")}</p>
             )}
-            {entry.notice && <p className="mt-2 text-sm text-watch">{entry.notice}</p>}
+            {entry.notices.map((notice) => (
+              <p key={notice} className="mt-2 text-sm text-watch">
+                {notice}
+              </p>
+            ))}
             {entry.answer && <p className="mt-2 whitespace-pre-line">{entry.answer}</p>}
             {entry.error && <p className="mt-2 text-warning">{entry.error}</p>}
           </li>
