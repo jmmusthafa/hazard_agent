@@ -26,6 +26,8 @@ services:
     environment:
       HAZARD_CORS_ORIGINS: https://${DOMAIN}
       HAZARD_WEBHOOK_URL: ${HAZARD_WEBHOOK_URL:-}
+      # Own places: copy watchlist.yaml to config/watchlist.local.yaml, which git ignores.
+      HAZARD_WATCHLIST: ${HAZARD_WATCHLIST:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}

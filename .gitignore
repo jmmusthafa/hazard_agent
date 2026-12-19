@@ -12,3 +12,4 @@ next-env.d.ts
 *.tsbuildinfo
 backend/data/
 backend/out/
+backend/config/*.local.yaml
