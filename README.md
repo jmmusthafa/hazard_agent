@@ -53,7 +53,8 @@ uv run hazard tools            # tools and schemas from both MCP servers
 ## Deploy to a VPS (Hostinger)
 
 Needs a VPS, because Hostinger's web hosting plans do not run Python. Choose the "Ubuntu with
-Docker" template and point a domain or subdomain at the VPS with a DNS A record. Then, on the VPS:
+Docker" template and point a domain or subdomain at the VPS with a DNS A record. If the VPS already
+runs nginx, or has no Docker, follow `deploy/hostinger/README.md` instead. Otherwise, on the VPS:
 
 ```
 git clone --recurse-submodules https://github.com/jmmusthafa/hazard_agent.git
@@ -63,9 +64,6 @@ docker run --rm -it caddy:2 caddy hash-password    # choose the site password
 nano .env                                          # domain, login, hash, OpenAI key
 docker compose up -d --build
 ```
-
-Open `https://<your domain>` and sign in. If the VPS already runs nginx, or has no Docker, use
-`deploy/hostinger/README.md` instead.
 
 Open `https://<your domain>` and sign in. Caddy gets the HTTPS certificate by itself; ports 80 and
 443 must be open. To update: `git pull --recurse-submodules && docker compose up -d --build`.
