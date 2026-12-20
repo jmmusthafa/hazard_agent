@@ -5,16 +5,29 @@ After=network-online.target hazard-backend.service
 [Service]
 User=hazard
 Group=hazard
-WorkingDirectory=/opt/hazard/hazard_agent/frontend
+WorkingDirectory=/opt/hazard_agent/frontend
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
+ExecStart=/usr/bin/node /opt/hazard_agent/frontend/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
-PrivateTmp=true
-ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/opt/hazard/hazard_agent/frontend/.next
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+ReadWritePaths=/opt/hazard_agent/frontend/.next
 
 [Install]
 WantedBy=multi-user.target

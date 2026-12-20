@@ -22,14 +22,16 @@ the VPS already runs nginx on ports 80 and 443 for other sites, or when it has n
 ## Setup
 
 Run as root. The app itself runs as `hazard`, a user with no login and no access to other sites'
-files, so a break-in does not hand over the whole server.
+files, so a break-in does not hand over the whole server. The service files add systemd limits on
+top: no privilege gain, read-only system, no home folders, and writes only to `backend/data`,
+`backend/out` and `frontend/.next`. `systemd-analyze security hazard-backend` rates it OK.
 
 ```
-useradd --system --create-home --home-dir /opt/hazard --shell /usr/sbin/nologin hazard
+useradd --system --create-home --home-dir /home/hazard --shell /usr/sbin/nologin hazard
 install -m 755 "$(command -v uv)" /usr/local/bin/uv        # so that user can run it too
-cd /opt/hazard
-sudo -u hazard -H git clone --recurse-submodules https://github.com/jmmusthafa/hazard_agent.git
-cd hazard_agent
+install -d -o hazard -g hazard /opt/hazard_agent
+sudo -u hazard -H git clone --recurse-submodules https://github.com/jmmusthafa/hazard_agent.git /opt/hazard_agent
+cd /opt/hazard_agent
 sudo -u hazard -H bash deploy/hostinger/build.sh
 sudo -u hazard -H install -m 600 backend/.env.example backend/.env
 ```
@@ -42,8 +44,11 @@ for your own places, `HAZARD_WATCHLIST=config/watchlist.local.yaml` (git ignores
 Secrets, kept outside git:
 
 ```
-(umask 077; openssl rand -hex 32 > /root/hazard-api-token)  # bearer token for ChatGPT / Dot
+install -d -m 700 /root/hazard-secrets                      # root only; the app cannot read it
+(umask 077; openssl rand -hex 32 > /root/hazard-secrets/.gpt-api-token)  # bearer token for ChatGPT / Dot
+(umask 077; echo 'user:PASSWORD' > /root/hazard-secrets/.dashboard-login)
 printf 'user:%s\n' "$(openssl passwd -apr1 'PASSWORD')" > /etc/nginx/hazard.htpasswd
+chown root:www-data /etc/nginx/hazard.htpasswd && chmod 640 /etc/nginx/hazard.htpasswd
 printf 'user:PASSWORD' | base64 -w0                         # value for <BASE64_OF_USER:PASSWORD>
 ```
 
@@ -61,7 +66,7 @@ default map limit.
 ## Update
 
 ```
-cd /opt/hazard/hazard_agent
+cd /opt/hazard_agent
 sudo -u hazard -H git pull --recurse-submodules \
   && sudo -u hazard -H bash deploy/hostinger/build.sh \
   && systemctl restart hazard-backend hazard-frontend
@@ -76,13 +81,15 @@ minutes. If a step fails, stop and fix it before going on.
 
 ```
 systemctl stop hazard-frontend hazard-backend
-useradd --system --create-home --home-dir /opt/hazard --shell /usr/sbin/nologin hazard
+useradd --system --create-home --home-dir /home/hazard --shell /usr/sbin/nologin hazard
 install -m 755 "$(command -v uv)" /usr/local/bin/uv
-mv /root/apps/hazard_agent /opt/hazard/hazard_agent
-cd /opt/hazard/hazard_agent
-[ -f .gpt-api-token ] && mv .gpt-api-token /root/hazard-api-token && chmod 600 /root/hazard-api-token
+install -d -m 700 /root/hazard-secrets
+cd /root/apps/hazard_agent
+mv -t /root/hazard-secrets/ .gpt-api-token .dashboard-login .nginx-hazard*.bak 2>/dev/null || true
+mv /root/apps/hazard_agent /opt/hazard_agent
+cd /opt/hazard_agent
 rm -rf backend/.venv mcp-server/.venv                      # they point at the old path
-chown -R hazard:hazard /opt/hazard && chmod 600 backend/.env
+chown -R hazard:hazard /opt/hazard_agent && chmod 600 backend/.env
 sudo -u hazard -H git pull --recurse-submodules
 sudo -u hazard -H bash deploy/hostinger/build.sh
 cp deploy/hostinger/hazard-*.service /etc/systemd/system/
@@ -104,9 +111,9 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<host>/api/status              
 ## Rotate the API token
 
 ```
-NEW=$(openssl rand -hex 32); OLD=$(cat /root/hazard-api-token)
+NEW=$(openssl rand -hex 32); OLD=$(cat /root/hazard-secrets/.gpt-api-token)
 sed -i "s/Bearer $OLD/Bearer $NEW/" /etc/nginx/sites-available/hazard \
-  && nginx -t && systemctl reload nginx && echo "$NEW" > /root/hazard-api-token
+  && nginx -t && systemctl reload nginx && (umask 077; echo "$NEW" > /root/hazard-secrets/.gpt-api-token)
 ```
 
 Then update the secret in the ChatGPT plugin (`HAZARD_API_TOKEN`).
