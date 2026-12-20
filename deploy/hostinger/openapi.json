@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hazard Watch",
+    "version": "1.0.0",
+    "description": "Natural hazard alerts for US places from NWS, USGS, NIFC, EPA AirNow, NOAA and the U.S. Drought Monitor. Not an official warning service."
+  },
+  "servers": [{ "url": "https://srv1672852.hstgr.cloud" }],
+  "paths": {
+    "/api/answer": {
+      "post": {
+        "operationId": "askHazardQuestion",
+        "summary": "Ask a question about natural hazards (weather alerts, earthquakes, wildfires, air quality, tsunamis, volcanoes, hurricanes, space weather, drought) for a US place.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["question"],
+                "properties": {
+                  "question": { "type": "string", "maxLength": 2000, "description": "The question, including the place, e.g. 'Any warnings near San Francisco today?'" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. If error is set, the hazards could not be checked; never treat that as 'no alerts'.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "answer": { "type": ["string", "null"] },
+                    "tools_used": { "type": "array", "items": { "type": "string" } },
+                    "notices": { "type": "array", "items": { "type": "string" } },
+                    "error": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "operationId": "getWatchlistStatus",
+        "summary": "Latest saved hazard check for every watched place. A check with status other than 'ok' means it could not be fully checked.",
+        "responses": { "200": { "description": "Status per place", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "operationId": "getAlertHistory",
+        "summary": "Alerts already delivered for watched places, newest first.",
+        "parameters": [
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 50 } }
+        ],
+        "responses": { "200": { "description": "Alert history", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } } }
+      }
+    }
+  }
+}
