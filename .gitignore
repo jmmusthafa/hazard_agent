@@ -13,3 +13,4 @@ next-env.d.ts
 backend/data/
 backend/out/
 backend/config/*.local.yaml
+.gpt-api-token

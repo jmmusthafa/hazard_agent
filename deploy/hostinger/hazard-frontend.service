@@ -3,11 +3,18 @@ Description=Hazard Watch frontend (Next.js on 127.0.0.1:3100)
 After=network-online.target hazard-backend.service
 
 [Service]
-WorkingDirectory=/root/apps/hazard_agent/frontend
+User=hazard
+Group=hazard
+WorkingDirectory=/opt/hazard/hazard_agent/frontend
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-ExecStart=/usr/bin/npm start
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
 Restart=on-failure
 RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/hazard/hazard_agent/frontend/.next
 
 [Install]
 WantedBy=multi-user.target

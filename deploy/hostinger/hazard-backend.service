@@ -4,11 +4,18 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-WorkingDirectory=/root/apps/hazard_agent/backend
-ExecStart=/root/apps/hazard_agent/backend/.venv/bin/hazard serve
-Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+User=hazard
+Group=hazard
+WorkingDirectory=/opt/hazard/hazard_agent/backend
+ExecStart=/opt/hazard/hazard_agent/backend/.venv/bin/hazard serve
 Restart=on-failure
 RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+# The only places the backend may write.
+ReadWritePaths=/opt/hazard/hazard_agent/backend/data /opt/hazard/hazard_agent/backend/out
 
 [Install]
 WantedBy=multi-user.target

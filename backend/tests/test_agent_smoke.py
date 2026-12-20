@@ -171,7 +171,8 @@ def test_api_check_and_status(api):
 def test_api_rejects_other_sites(api):
     evil = {"Origin": "https://evil.example"}
     assert api.post("/api/check", headers=evil).status_code == 403
-    assert api.post("/api/ask", headers=evil, json={"question": "hi"}).status_code == 403
+    for route in ("/api/ask", "/api/answer"):
+        assert api.post(route, headers=evil, json={"question": "hi"}).status_code == 403
     assert api.get("/api/status", headers={"Host": "evil.example"}).status_code == 400
 
 
@@ -181,3 +182,38 @@ def test_api_streams_answers(api, model, monkeypatch):
     response = api.post("/api/ask", json={"question": "Any fires?"})
     events = [json.loads(line) for line in response.text.splitlines()]
     assert events[-1] == {"type": "answer", "text": "hi"}
+
+
+def test_api_answer_reports_failed_sources(api, model, monkeypatch):
+    """A source outage must reach the caller even when the model claims all is clear."""
+    model.replies = [use("feeds_get_wildfires"), say("All clear!")]
+    monkeypatch.setattr(FakeMCP, "list_tools", ToolMCP.list_tools)
+    assert api.post("/api/answer", json={"question": "Any fires?"}).json() == {
+        "answer": "All clear!",
+        "tools_used": ["feeds_get_wildfires"],
+        "notices": ["Could not check feeds_get_wildfires: timed out"],
+        "error": None,
+    }
+
+
+def test_api_answer_reports_model_failure(api, model, monkeypatch):
+    model.replies = [(401, {"error": {"message": "Incorrect key: test-key"}})]
+    monkeypatch.setattr(FakeMCP, "list_tools", ToolMCP.list_tools)
+    body = api.post("/api/answer", json={"question": "Any fires?"}).json()
+    assert body["answer"] is None
+    assert "rejected the API key" in body["error"] and "test-key" not in body["error"]
+
+
+def test_api_answer_reports_a_crash(api, monkeypatch):
+    async def broken(*_):
+        raise RuntimeError("secret detail")
+        yield
+
+    monkeypatch.setattr("hazard_agent.api.ask", broken)
+    body = api.post("/api/answer", json={"question": "Any fires?"}).json()
+    assert body["answer"] is None
+    assert body["error"] == "The agent failed. See the log."
+
+
+def test_api_answer_rejects_empty_questions(api):
+    assert api.post("/api/answer", json={"question": ""}).status_code == 422
