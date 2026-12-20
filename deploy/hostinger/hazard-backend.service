@@ -1,0 +1,14 @@
+[Unit]
+Description=Hazard Watch backend (FastAPI on 127.0.0.1:8100)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/apps/hazard_agent/backend
+ExecStart=/root/apps/hazard_agent/backend/.venv/bin/hazard serve
+Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

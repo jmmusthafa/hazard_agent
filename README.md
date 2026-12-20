@@ -64,6 +64,9 @@ nano .env                                          # domain, login, hash, OpenAI
 docker compose up -d --build
 ```
 
+Open `https://<your domain>` and sign in. If the VPS already runs nginx, or has no Docker, use
+`deploy/hostinger/README.md` instead.
+
 Open `https://<your domain>` and sign in. Caddy gets the HTTPS certificate by itself; ports 80 and
 443 must be open. To update: `git pull --recurse-submodules && docker compose up -d --build`.
 
